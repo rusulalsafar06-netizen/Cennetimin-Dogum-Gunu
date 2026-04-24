@@ -1,0 +1,409 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Gelecek Rotası ☁️</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800&family=Quicksand:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+    :root {
+      --bg-sky: #e0f2fe; 
+      --accent: #f472b6; /* Uçuk pembe */
+      --accent2: #fcd34d; /* Pastel sarı */
+      --text: #334155; 
+      --text-muted: #64748b;
+      --glass-bg: rgba(255, 255, 255, 0.85);
+      --radius: 25px;
+    }
+
+    body {
+      font-family: 'Nunito', sans-serif;
+      background-color: var(--bg-sky);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 4rem 2rem;
+      overflow-x: hidden;
+      position: relative;
+    }
+
+    /* Pofuduk Bulutlu Arka Plan */
+    body::before {
+      content: '';
+      position: fixed;
+      inset: 0;
+      background:
+        radial-gradient(circle at 20% 30%, rgba(255,255,255,0.6) 0%, transparent 40%),
+        radial-gradient(circle at 80% 70%, rgba(255,255,255,0.5) 0%, transparent 40%);
+      pointer-events: none;
+      z-index: -1;
+    }
+
+    /* ── Başlık ── */
+    .header {
+      text-align: center;
+      margin-bottom: 4rem;
+      opacity: 0;
+      animation: fadeDown 1s ease-out forwards;
+      position: relative;
+      z-index: 2;
+    }
+
+    .header-icon {
+      font-size: 3rem;
+      color: var(--accent);
+      margin-bottom: 1rem;
+      display: inline-block;
+      animation: bounceIn 1s cubic-bezier(0.68, -0.55, 0.265, 1.55) forwards;
+      filter: drop-shadow(0 5px 10px rgba(244, 114, 182, 0.3));
+    }
+
+    .header-eyebrow {
+      font-family: 'Quicksand', sans-serif;
+      font-size: 0.85rem;
+      font-weight: 700;
+      letter-spacing: 0.15em;
+      text-transform: uppercase;
+      color: var(--accent);
+      background: #fff;
+      padding: 6px 16px;
+      border-radius: 20px;
+      margin-bottom: 1rem;
+      display: inline-block;
+      box-shadow: 0 4px 10px rgba(0,0,0,0.05);
+    }
+
+    .header-title {
+      font-family: 'Quicksand', sans-serif;
+      font-size: clamp(2.5rem, 6vw, 4rem);
+      font-weight: 800;
+      line-height: 1.1;
+    }
+
+    .header-title em {
+      font-style: normal;
+      color: var(--accent);
+      position: relative;
+    }
+    
+    .header-title em::after {
+      content: ''; position: absolute; bottom: 5px; left: 0; width: 100%; height: 8px;
+      background-color: var(--accent2); z-index: -1; border-radius: 4px; transform: rotate(-2deg);
+    }
+
+    /* ── Gökyüzü Haritası (Sky Map) ── */
+    .sky-map {
+      position: relative;
+      width: 100%;
+      max-width: 800px;
+      display: flex;
+      flex-direction: column;
+      gap: 5rem;
+      padding: 2rem 0;
+      z-index: 1;
+    }
+
+    /* Pembe Kesik Uçuş Rotası */
+    .flight-path {
+      position: absolute;
+      top: 0; bottom: 0; left: 50%;
+      width: 4px;
+      background: repeating-linear-gradient(to bottom, var(--accent) 0, var(--accent) 15px, transparent 15px, transparent 30px);
+      transform: translateX(-50%);
+      opacity: 0.4;
+      z-index: 0;
+    }
+
+    /* ── İnteraktif Pofuduk Bulutlar ── */
+    .cloud-wrapper {
+      position: relative;
+      width: 100%;
+      display: flex;
+      opacity: 0;
+      transform: translateY(30px);
+    }
+
+    .cloud-wrapper:nth-child(2) { animation: fadeUpBounce 0.8s 0.3s forwards; justify-content: flex-start; }
+    .cloud-wrapper:nth-child(3) { animation: fadeUpBounce 0.8s 0.6s forwards; justify-content: flex-end; }
+    .cloud-wrapper:nth-child(4) { animation: fadeUpBounce 0.8s 0.9s forwards; justify-content: flex-start; }
+
+    /* Saf CSS Bulut Çizimi */
+    .cloud {
+      background: #fff;
+      border-radius: 50px;
+      padding: 1.5rem 2.5rem;
+      position: relative;
+      cursor: pointer;
+      box-shadow: 0 10px 25px rgba(0,0,0,0.05);
+      transition: transform 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275), box-shadow 0.3s;
+      width: 85%;
+      max-width: 350px;
+      text-align: center;
+      z-index: 2;
+    }
+
+    /* Bulutun üstündeki pofuduk toplar */
+    .cloud::before, .cloud::after {
+      content: '';
+      position: absolute;
+      background: #fff;
+      border-radius: 50%;
+      z-index: -1;
+    }
+    .cloud::before {
+      width: 70px; height: 70px;
+      top: -30px; left: 15%;
+    }
+    .cloud::after {
+      width: 90px; height: 90px;
+      top: -45px; right: 15%;
+    }
+
+    .cloud:hover {
+      transform: translateY(-10px) scale(1.05);
+      box-shadow: 0 15px 35px rgba(244, 114, 182, 0.2);
+    }
+
+    .cloud-year {
+      font-family: 'Quicksand', sans-serif;
+      font-size: 0.9rem;
+      font-weight: 800;
+      color: #fff;
+      background: var(--accent2);
+      padding: 4px 12px;
+      border-radius: 20px;
+      display: inline-block;
+      margin-bottom: 0.5rem;
+      box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+    }
+
+    .cloud-title {
+      font-family: 'Quicksand', sans-serif;
+      font-size: 1.4rem;
+      font-weight: 800;
+      color: var(--text);
+    }
+    
+    .cloud-click-hint {
+      font-size: 0.65rem;
+      font-weight: 700;
+      color: var(--accent);
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      margin-top: 8px;
+      opacity: 0.7;
+    }
+
+    /* ── Ana Duygusal Mesaj Kartı ── */
+    .message-card {
+      margin-top: 5rem;
+      max-width: 700px;
+      text-align: center;
+      background: var(--glass-bg);
+      border: 3px solid #fff;
+      border-radius: var(--radius);
+      padding: 3rem;
+      backdrop-filter: blur(10px);
+      box-shadow: 0 15px 35px rgba(0,0,0,0.05);
+      opacity: 0;
+      animation: fadeUp 1s 1.2s forwards;
+      position: relative;
+      z-index: 2;
+    }
+
+    .message-text {
+      font-size: 1.1rem;
+      font-weight: 600;
+      line-height: 1.8;
+      color: var(--text-muted);
+      margin-bottom: 2rem;
+    }
+
+    .message-signature {
+      font-family: 'Quicksand', sans-serif;
+      font-size: 1.5rem;
+      font-weight: 800;
+      color: var(--accent);
+    }
+
+    /* ── Geri Dön Butonu ── */
+    .btn-return {
+      margin-top: 3rem;
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      padding: 1rem 2.5rem;
+      background: #fff;
+      color: var(--accent);
+      text-decoration: none;
+      font-family: 'Quicksand', sans-serif;
+      font-size: 0.85rem;
+      font-weight: 800;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      border: 2px solid #fbcfe8;
+      border-radius: 50px;
+      transition: all 0.3s ease;
+      box-shadow: 0 5px 15px rgba(244, 114, 182, 0.1);
+      opacity: 0;
+      animation: fadeUp 1s 1.5s forwards;
+      z-index: 2;
+    }
+
+    .btn-return:hover {
+      background: var(--accent);
+      color: #fff;
+      border-color: var(--accent);
+      transform: translateY(-3px);
+      box-shadow: 0 10px 20px rgba(244, 114, 182, 0.3);
+    }
+
+    /* ── Modal (Tıklanınca Açılan Kutucuk) ── */
+    #cloud-modal {
+      position: fixed; inset: 0; z-index: 100;
+      display: flex; justify-content: center; align-items: center;
+      opacity: 0; pointer-events: none; transition: opacity 0.4s ease;
+    }
+    #cloud-modal.visible { opacity: 1; pointer-events: auto; }
+    .modal-overlay { position: absolute; inset: 0; background: rgba(224, 242, 254, 0.8); backdrop-filter: blur(5px); }
+    .modal-content {
+      position: relative; background: #fff; border-radius: 30px; padding: 3rem 2rem;
+      max-width: 400px; width: 90%; text-align: center;
+      box-shadow: 0 20px 50px rgba(244, 114, 182, 0.2);
+      transform: scale(0.8) translateY(20px); transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+      border: 4px solid #fdf2f8;
+    }
+    #cloud-modal.visible .modal-content { transform: scale(1) translateY(0); }
+    .modal-close {
+      position: absolute; top: 1rem; right: 1.5rem; font-size: 2rem; color: var(--text-muted);
+      cursor: pointer; background: none; border: none; transition: color 0.2s;
+    }
+    .modal-close:hover { color: var(--accent); }
+    
+    .modal-icon { font-size: 2.5rem; color: var(--accent2); margin-bottom: 1rem; display: block; }
+    .modal-title { font-family: 'Quicksand', sans-serif; font-size: 1.5rem; font-weight: 800; color: var(--text); margin-bottom: 1rem; }
+    .modal-text { font-size: 1rem; font-weight: 600; color: var(--text-muted); line-height: 1.6; }
+
+    /* ── Animasyonlar ── */
+    @keyframes fadeDown { from { opacity: 0; transform: translateY(-20px); } to { opacity: 1; transform: translateY(0); } }
+    @keyframes fadeUp { from { opacity: 0; transform: translateY(30px); } to { opacity: 1; transform: translateY(0); } }
+    @keyframes fadeUpBounce { 0% { opacity: 0; transform: translateY(40px); } 100% { opacity: 1; transform: translateY(0); } }
+    @keyframes bounceIn { 0% { opacity: 0; transform: scale(0.3); } 50% { opacity: 1; transform: scale(1.1); } 100% { opacity: 1; transform: scale(1); } }
+
+    /* Mobil Düzenleme */
+    @media (max-width: 768px) {
+      .flight-path { left: 30px; }
+      .cloud-wrapper:nth-child(n) { justify-content: flex-end; }
+      .cloud { width: calc(100% - 60px); }
+    }
+  </style>
+</head>
+<body>
+
+  <header class="header">
+    <span class="header-icon">
+      <svg xmlns="http://www.w3.org/2000/svg" width="1em" height="1em" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" style="transform: rotate(45deg);">
+        <line x1="22" y1="2" x2="11" y2="13"></line>
+        <polygon points="22 2 15 22 11 13 2 9 22 2"></polygon>
+      </svg>
+    </span>
+    <br>
+    <div class="header-eyebrow">Uçuş Planı (Flight Plan)</div>
+    <h1 class="header-title">Gelecek <em>Rotaları</em></h1>
+  </header>
+
+  <div class="sky-map">
+    <div class="flight-path"></div>
+
+    <div class="cloud-wrapper">
+      <div class="cloud" onclick="openCloud(1)">
+        <div class="cloud-year">29 Temmuz 2026</div>
+        <div class="cloud-title">Doğum Günümü Beraber Kutlıyacağız</div>
+        <div class="cloud-click-hint">Keşfetmek için tıkla ✨</div>
+      </div>
+    </div>
+
+    <div class="cloud-wrapper">
+      <div class="cloud" onclick="openCloud(2)">
+        <div class="cloud-year">1 Temmuz 2026</div>
+        <div class="cloud-title">Sınavın Bittiği Gün!</div>
+        <div class="cloud-click-hint">Keşfetmek için tıkla ✨</div>
+      </div>
+    </div>
+
+    <div class="cloud-wrapper">
+      <div class="cloud" onclick="openCloud(3)">
+        <div class="cloud-year">2027</div>
+        <div class="cloud-title">Üniversite Hayatının Başlangıcı ♡</div>
+        <div class="cloud-click-hint">Keşfetmek için tıkla ✨</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="message-card">
+    <p class="message-text">
+        Yukarıda yazdıklarım sadece birer hayal değil; benim senin için gördüğüm gelecek planları. Umarım ki hepsini başarırsın güzel kardeşim küçük pilotum benim. Sen bunları başarırken ben hep arkanda seni destekliyor olacağım. Yanında kimse olmasa bile ben yanında olacağım; sen düştüğünde ben seni kaldıracağım. Ben hep seninle olacağım gamzelim benim.
+    </p>
+    <p class="message-signature">Sonsuz inançla... Rusul</p>
+  </div>
+
+  <a href="index.html" class="btn-return">
+    ← Seyir Defterine Dön
+  </a>
+
+  <div id="cloud-modal">
+    <div class="modal-overlay" onclick="closeCloud()"></div>
+    <div class="modal-content">
+      <button class="modal-close" onclick="closeCloud()">×</button>
+      <span class="modal-icon">☁️</span>
+      <h2 class="modal-title" id="modalTitle">Başlık</h2>
+      <p class="modal-text" id="modalText">Mesaj buraya gelecek...</p>
+    </div>
+  </div>
+
+  <script>
+    /* ── BULUTLARA GİZLENECEK ÖZEL MESAJLAR ── */
+    /* DİKKAT: Aşağıdaki yazıları arkadaşına göre istediğin gibi değiştirebilirsin */
+    const cloudData = {
+      1: {
+        title: "Kavuşmamız!",
+        text: "Bence biz bu yıl tekrar kavuşacağız cennetim; bilmiyorum, içimde öyle bir his var. Bence doğum günümü tekrar eskisi gibi beraber kutlayacağız. Umarım öyle olur; eğer olursa gerçekten dünyanın en mutlu insanı olacağım."
+      },
+      2: {
+        title: "Sınavın Bitişi!",
+        text: "Cennetim, bu konuda sana olan inancımı anlatamam. Ben gerçekten bu sınavı başarıyla bitireceğine inanıyorum. O çabana ben şahit oldum, gerçekten çok çabaladın; eminim ki Allah bu çabanın karşılığını sana verecek. İstediğin puanı alacaksın ve çok da mutlu olacaksın. Ben de aynı şekilde bu başarını çok içten kutlayacağım; hatta senden çok ben mutlu olacağım. O başarıyı sen hak ediyorsun. "
+      },
+      3: {
+        title: "Üniveriste Hayatının Başlangıcı ♡",
+        text: "Sınavın istediğin gibi bitmiş, istediğin puanı almış olacaksın ve hayatında yeni bir sayfa açacaksın. Her zaman olduğu gibi ben yine yanında olacağım. Bir abla olarak sana hep tavsiyeler vereceğim cennetim; itiraz da istemiyorum, benim dediklerime uyacaksın kardeşim, anlaştık mı?"
+      }
+    };
+
+    const modal = document.getElementById('cloud-modal');
+    const modalTitle = document.getElementById('modalTitle');
+    const modalText = document.getElementById('modalText');
+
+    function openCloud(id) {
+      if(cloudData[id]) {
+        modalTitle.textContent = cloudData[id].title;
+        modalText.textContent = cloudData[id].text;
+        modal.classList.add('visible');
+      }
+    }
+
+    function closeCloud() {
+      modal.classList.remove('visible');
+    }
+
+    // ESC tuşu ile kapatma
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') closeCloud();
+    });
+  </script>
+</body>
+</html>

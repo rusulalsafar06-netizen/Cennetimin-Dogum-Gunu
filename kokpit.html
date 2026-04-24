@@ -1,0 +1,459 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Dostluk Takımyıldızı — Gece Uçuşu ✈</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800&family=Quicksand:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; outline: none; }
+
+    :root {
+      --space-bg: #030202; /* Orijinal kapkaranlık uzay */
+      --star-color: #fff;
+      --star-glow: rgba(255, 255, 255, 0.8);
+      --accent: #f472b6; /* Diğer sayfalardaki tatlı pembe vurgu */
+      --accent2: #fcd34d; /* Pastel sarı */
+      --glass-bg: rgba(18, 14, 11, 0.8);
+      --glass-border: rgba(244, 114, 182, 0.3); /* Pembe yansımalı cam kenar */
+      --text-light: #f8fafc;
+      --text-muted: #94a3b8;
+      --radius: 25px; /* Diğer sayfalardaki gibi pofuduk/yuvarlak köşeler */
+    }
+
+    body {
+      font-family: 'Nunito', sans-serif;
+      background-color: var(--space-bg);
+      color: var(--text-light);
+      height: 100vh;
+      overflow: hidden;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      margin: 0;
+    }
+
+    /* ── Giriş Animasyonu ── */
+    #main-container {
+      width: 100%;
+      height: 100%;
+      opacity: 0;
+      animation: spaceIntro 2s ease-out 0.5s forwards;
+      position: relative;
+    }
+
+    @keyframes spaceIntro {
+      from { opacity: 0; background: #000; }
+      to { opacity: 1; background: transparent; }
+    }
+
+    /* ── Dinamik Arka Plan Yıldızları (Orijinal) ── */
+    #starfield { position: absolute; inset: 0; z-index: 0; }
+
+    .static-star {
+      position: absolute;
+      background-color: var(--star-color);
+      border-radius: 50%;
+      animation: twinkleBg var(--duration) infinite alternate ease-in-out;
+    }
+
+    @keyframes twinkleBg {
+      0% { opacity: 0.1; transform: scale(0.8); }
+      100% { opacity: 0.9; transform: scale(1.3); box-shadow: 0 0 5px rgba(255,255,255,0.5); }
+    }
+
+    /* ── Kayan Yıldızlar (Meteors - Orijinal) ── */
+    #meteorfield {
+      position: absolute;
+      inset: 0;
+      z-index: 1;
+      pointer-events: none;
+    }
+
+    .meteor {
+      position: absolute;
+      width: 2px;
+      height: 1px;
+      border-radius: 50%;
+      background: #fff;
+      box-shadow: 0 0 10px 2px #fff;
+      opacity: 0;
+      z-index: 1;
+      animation: shootMeteor var(--duration) var(--delay) ease-out forwards;
+    }
+
+    .meteor::after {
+      content: '';
+      position: absolute;
+      top: 50%; left: 0;
+      transform: translateY(-50%);
+      width: 100px; 
+      height: 1px;
+      background: linear-gradient(to right, rgba(255,255,255,0.8), rgba(255,255,255,0));
+      border-radius: 50px;
+    }
+
+    @keyframes shootMeteor {
+      0% { transform: translate(var(--startX), var(--startY)) rotate(var(--angle)) scale(1); opacity: 0; }
+      10% { opacity: 1; }
+      80% { transform: translate(var(--endX), var(--endY)) rotate(var(--angle)) scale(0.7); opacity: 1; }
+      100% { transform: translate(calc(var(--endX) + 20px), calc(var(--endY) + 20px)) rotate(var(--angle)) scale(0.3); opacity: 0; }
+    }
+
+    /* ── Tıklanabilir Yıldızlar ── */
+    .friend-star-wrap {
+      position: absolute;
+      z-index: 10;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      transform: translate(-50%, -50%);
+      transition: transform 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+    }
+
+    .friend-star-wrap:hover { transform: translate(-50%, -50%) scale(1.3); }
+
+    .friend-star {
+      width: 14px;
+      height: 14px;
+      background-color: #fff;
+      border-radius: 50%;
+      box-shadow: 0 0 15px 3px var(--star-glow);
+      animation: pulseStar 2s infinite ease-in-out;
+    }
+
+    .friend-star-wrap.visited .friend-star {
+      background-color: var(--accent2); /* Açılınca sarı olsun */
+      box-shadow: 0 0 20px 5px rgba(252, 211, 77, 0.8);
+      animation: none;
+    }
+
+    .star-label {
+      font-family: 'Quicksand', sans-serif;
+      font-size: 0.65rem;
+      font-weight: 800;
+      letter-spacing: 0.15em;
+      color: #fff;
+      margin-top: 8px;
+      text-transform: uppercase;
+      opacity: 0.8;
+      text-shadow: 0 2px 4px #000;
+    }
+
+    @keyframes pulseStar {
+      0%, 100% { transform: scale(1); opacity: 0.8; }
+      50% { transform: scale(1.2); opacity: 1; }
+    }
+
+    /* ── Takımyıldızı Çizgileri ── */
+    #constellation-svg {
+      position: absolute;
+      inset: 0;
+      z-index: 5;
+      pointer-events: none;
+    }
+
+    .constellation-line {
+      stroke: var(--accent); /* Çizgiler artık pembe */
+      stroke-width: 2;
+      stroke-linecap: round;
+      stroke-dasharray: 2000;
+      stroke-dashoffset: 2000;
+      transition: stroke-dashoffset 1s ease-in-out;
+    }
+
+    /* ── Modal (Tatlı Fontlu ve Yuvarlak Kenarlı) ── */
+    #message-modal {
+      position: fixed;
+      inset: 0;
+      z-index: 100;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.4s ease;
+    }
+    #message-modal.visible { opacity: 1; pointer-events: auto; }
+    .modal-overlay { position: absolute; inset: 0; background: rgba(0,0,0,0.7); backdrop-filter: blur(5px); }
+    .modal-content {
+      position: relative;
+      background: var(--glass-bg);
+      border: 2px solid var(--glass-border);
+      border-radius: var(--radius);
+      padding: 3rem 2rem;
+      max-width: 500px;
+      width: 90%;
+      text-align: center;
+      transform: translateY(20px) scale(0.9);
+      transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+    }
+    #message-modal.visible .modal-content { transform: translateY(0) scale(1); }
+    .modal-close {
+      position: absolute; top: 1rem; right: 1.5rem;
+      font-size: 2rem; color: var(--text-muted);
+      cursor: pointer; background: none; border: none; transition: color 0.2s;
+    }
+    .modal-close:hover { color: var(--accent); }
+    
+    .modal-header {
+      font-family: 'Quicksand', sans-serif;
+      font-size: 0.85rem;
+      font-weight: 800;
+      letter-spacing: 0.15em;
+      color: var(--accent);
+      text-transform: uppercase;
+      margin-bottom: 1.5rem;
+    }
+    
+    .modal-text {
+      font-family: 'Quicksand', sans-serif;
+      font-size: 1.4rem; 
+      font-weight: 700;
+      color: var(--text-light); 
+      line-height: 1.5;
+    }
+
+    /* ── Final Kapanış Mesajı ve Buton ── */
+    #final-message {
+      position: absolute;
+      bottom: 8%;
+      left: 50%;
+      transform: translateX(-50%);
+      text-align: center;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 1s ease;
+      z-index: 20;
+      width: 100%;
+    }
+    #final-message.visible { opacity: 1; pointer-events: auto; }
+    
+    .final-text-main {
+      font-family: 'Quicksand', sans-serif;
+      font-size: clamp(2rem, 5vw, 3rem);
+      font-weight: 800;
+      color: var(--text-light); 
+      margin-bottom: 2rem;
+      text-shadow: 0 2px 10px rgba(0,0,0,0.5);
+    }
+
+    .btn-return {
+      display: inline-flex; align-items: center; gap: 10px;
+      padding: 1rem 2.5rem;
+      background: rgba(244, 114, 182, 0.15);
+      color: var(--accent);
+      text-decoration: none;
+      font-family: 'Quicksand', sans-serif; 
+      font-size: 0.85rem; 
+      font-weight: 800;
+      letter-spacing: 0.15em; 
+      text-transform: uppercase;
+      border: 2px solid var(--accent);
+      border-radius: 50px;
+      transition: all 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+      backdrop-filter: blur(5px);
+    }
+    .btn-return:hover {
+      background: var(--accent); 
+      color: #fff; 
+      box-shadow: 0 10px 25px rgba(244, 114, 182, 0.4);
+      transform: translateY(-3px);
+    }
+  </style>
+</head>
+<body>
+
+  <main id="main-container">
+    <div id="starfield"></div>
+    <div id="meteorfield"></div>
+    
+    <svg id="constellation-svg" width="100%" height="100%" preserveAspectRatio="none"></svg>
+
+    <div id="final-message">
+      <h1 class="final-text-main">Her yıldız Benim Sana Olan Sevgimi Ve Desteğimi Anlatır.<br></h1>
+      <a href="index.html" class="btn-return">← Seyir Defterine Dön</a>
+    </div>
+  </main>
+
+  <div id="message-modal">
+    <div class="modal-overlay"></div>
+    <div class="modal-content">
+      <button class="modal-close" onclick="closeModal()">×</button>
+      <div class="modal-header">Küçük Bir Not</div>
+      <p id="modal-text-content" class="modal-text"></p>
+    </div>
+  </div>
+
+  <script>
+    /* DİKKAT: MESAJLARINI BURAYA YAZ */
+    const friendStarsData = [
+      { id: 1, x: 20, y: 40, label: "Kötü Hissettiğinde", message: "Ne yaşarsan yaşa, başına ne gelirse gelsin ve ne kadar üzgün olursan ol; unutma ki seni seven bir Rusulün olacak her zaman. Seni asla yarı yolda bırakmayacak ve her zaman yanında olacak, unutma!" },
+      { id: 2, x: 45, y: 20, label: "Başarmıyacağım Dediğinde", message: "Sana olan inancım sonsuz, eminim ki başaracaksın cennetim ve seni çok iyi yerlerde göreceğim; çünkü sen bunu hak ediyorsun. Ben çabanı takdir ediyorum ve görüyorum, gerçekten seninle gurur duyuyorum. Her zaman böyle azimli çalışmaya devam et. Unutma; hayalinin bitiş süreci yok. Her zaman derin bir nefes al ve tekrar dene. Bunu da unutma!" },
+      { id: 3, x: 75, y: 35, label: "Yoruldum Dediğinde", message: "Enerjin tükendiğinde, umudun kesildiğinde ve yorulduğunda her zaman hedefini hatırla cennetim. Sen çok güçlü birisin; ne olursa olsun tekrar ayağa kalkıp tekrar denersin, sana güveniyorum. Şunu da unutma: Sen insansın, yorulacağın günler olacak ve bu çok normal. Önemli olan şey pes etmemek ve devam etmektir. Sana her zaman güveniyorum; bunu da unutma!" },
+      { id: 4, x: 65, y: 65, label: "Beni Özlediğinde", message: "Ben de seni hep özlüyorum cennetim. Eski günlerimizi, beraber olduğumuz zamanları ve birbirimize destek olduğumuz günleri ben de çok özlüyorum. Ama biz ayrılmadık; aramızdaki mesafe bizi birbirimizden asla uzaklaştırmaz. Bizim arkadaşlığımız bundan çok daha güçlü, arkadaşlığımıza inanıyorum. Bu sınavın üstesinden geleceğiz ve başaracağız; tekrar yan yana olacağız. O günleri iple çekiyorum kardeşim. Bunu da unutma!" },
+      { id: 5, x: 30, y: 75, label: "HOME", message: "Sen benim evimsin cennetim; bu zor hayatı kolaylaştıran güzel insan, seni çok seviyorum. Benim için çok değerlisin, iyi ki varsın, iyi ki doğdun! Allah bizi ayırmasın; sana da uzun ömür versin, çocuklarını görmeyi nasip etsin bana. Umarım çocukların sana çeker ve gamzeli bebişler olurlar.Sana yazmak istediğim o kadar çok şey var ki ama şuan kelimelere sığdıramıyorum sevgimi." }
+    ];
+
+    const mainContainer = document.getElementById('main-container');
+    const modal = document.getElementById('message-modal');
+    const modalText = document.getElementById('modal-text-content');
+    const svgLinesContainer = document.getElementById('constellation-svg');
+    
+    let clickedStars = []; 
+    let visitedCount = 0;
+    const totalStars = friendStarsData.length;
+
+    /* ── 1. Dinamik Arka Plan ── */
+    function createStarfield() {
+      const field = document.getElementById('starfield');
+      const starCount = 200;
+      for (let i = 0; i < starCount; i++) {
+        const star = document.createElement('div');
+        star.classList.add('static-star');
+        const size = Math.random() * 2 + 1;
+        star.style.width = `${size}px`;
+        star.style.height = `${size}px`;
+        star.style.left = `${Math.random() * 100}%`;
+        star.style.top = `${Math.random() * 100}%`;
+        star.style.setProperty('--duration', `${Math.random() * 3 + 2}s`);
+        field.appendChild(star);
+      }
+    }
+
+    /* ── 2. Kayan Yıldızlar (Dynamic Meteors) ── */
+    function spawnMeteor() {
+      const field = document.getElementById('meteorfield');
+      const meteor = document.createElement('div');
+      meteor.classList.add('meteor');
+
+      const isTopStart = Math.random() > 0.5;
+      const startX = isTopStart ? (Math.random() * 70 + 15) : 110; 
+      const startY = isTopStart ? -10 : (Math.random() * 60 + 10); 
+      
+      const angle = isTopStart ? (Math.random() * 20 + 130) : (Math.random() * 20 + 220); 
+      const travelDist = Math.random() * 50 + 40; 
+      const duration = Math.random() * 2 + 1; 
+      const delay = Math.random() * 10; 
+
+      meteor.style.setProperty('--startX', `${startX}vw`);
+      meteor.style.setProperty('--startY', `${startY}vh`);
+      meteor.style.setProperty('--endX', `${travelDist * -1}vw`); 
+      meteor.style.setProperty('--endY', `${travelDist * 0.8}vh`);  
+      meteor.style.setProperty('--angle', `${angle}deg`);
+      meteor.style.setProperty('--duration', `${duration}s`);
+      meteor.style.setProperty('--delay', `${delay}s`);
+
+      field.appendChild(meteor);
+
+      meteor.addEventListener('animationend', () => {
+        meteor.remove();
+      });
+    }
+
+    function startShootingStars() {
+      for(let i = 0; i < 3; i++) spawnMeteor();
+      setInterval(() => {
+        if (document.getElementById('meteorfield').children.length < 5) { 
+          spawnMeteor();
+        }
+      }, 5000);
+    }
+
+    /* ── 3. Tıklanabilir Yıldızları Yerleştir ── */
+    function createFriendStars() {
+      friendStarsData.forEach(star => {
+        const starWrap = document.createElement('div');
+        starWrap.classList.add('friend-star-wrap');
+        starWrap.style.left = `${star.x}%`;
+        starWrap.style.top = `${star.y}%`;
+        starWrap.dataset.id = star.id;
+
+        const starDot = document.createElement('div');
+        starDot.classList.add('friend-star');
+
+        const label = document.createElement('span');
+        label.classList.add('star-label');
+        label.textContent = star.label;
+
+        starWrap.appendChild(starDot);
+        starWrap.appendChild(label);
+        
+        starWrap.addEventListener('click', () => openStarMessage(star.id, starWrap));
+        mainContainer.appendChild(starWrap);
+      });
+    }
+
+    /* ── 4. Yıldız Tıklandığında ── */
+    function openStarMessage(starId, starElement) {
+      const starData = friendStarsData.find(s => s.id === starId);
+      if (!starData) return;
+
+      modalText.textContent = starData.message;
+      modal.classList.add('visible');
+
+      if (!starElement.classList.contains('visited')) {
+        starElement.classList.add('visited');
+        visitedCount++;
+        clickedStars.push(starData); 
+
+        if (clickedStars.length > 1) {
+          const prevStar = clickedStars[clickedStars.length - 2];
+          const currentStar = clickedStars[clickedStars.length - 1];
+          drawLineBetweenStars(prevStar, currentStar);
+        }
+
+        if (clickedStars.length === friendStarsData.length) {
+          checkFinalConstellation();
+        }
+      }
+    }
+
+    /* ── 5. İki Yıldız Arası Çizgi Çiz (Sıraya Göre) ── */
+    function drawLineBetweenStars(starA, starB) {
+      const newLine = document.createElementNS("http://www.w3.org/2000/svg", "line");
+      newLine.classList.add('constellation-line');
+      newLine.setAttribute('x1', `${starA.x}%`);
+      newLine.setAttribute('y1', `${starA.y}%`);
+      newLine.setAttribute('x2', `${starB.x}%`);
+      newLine.setAttribute('y2', `${starB.y}%`);
+      
+      svgLinesContainer.appendChild(newLine);
+
+      setTimeout(() => {
+        newLine.style.strokeDashoffset = '0';
+      }, 50);
+    }
+
+    /* ── 6. Final: Takımyıldızını Kapat ve Butonu Göster ── */
+    function checkFinalConstellation() {
+      const firstStar = clickedStars[0];
+      const lastStar = clickedStars[clickedStars.length - 1];
+      
+      setTimeout(() => {
+        drawLineBetweenStars(lastStar, firstStar);
+      }, 500); 
+
+      setTimeout(() => {
+        document.getElementById('final-message').classList.add('visible');
+      }, 1500);
+    }
+
+    /* ── Modal Kapatma İşlemleri ── */
+    function closeModal() {
+      modal.classList.remove('visible');
+    }
+    modal.querySelector('.modal-overlay').addEventListener('click', closeModal);
+    document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape' && modal.classList.contains('visible')) closeModal();
+    });
+
+    /* ── Başlat ── */
+    createStarfield();
+    startShootingStars();
+    createFriendStars();
+  </script>
+</body>
+</html>
